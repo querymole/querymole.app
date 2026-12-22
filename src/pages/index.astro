@@ -1,0 +1,192 @@
+---
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Landing page. Content follows docs/website-features.md in aurora/querymole; only [1.0] items are promised as available, the rest is
+// shown under "What's next" with its status.
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { latestRelease } from '../lib/release';
+import about from '../assets/querymole-about.png';
+import icon from '../assets/querymole-icon.png';
+import shot from '../assets/screenshot-main.png';
+
+const rel = await latestRelease();
+const repo = 'https://github.com/aurora/querymole';
+const year = new Date().getFullYear();
+
+const servers = [
+  { name: 'MySQL', versions: ['5.7', '8.0', '8.4', '9'] },
+  { name: 'MariaDB', versions: ['10.11', '11.4'] },
+];
+
+const features = [
+  { title: 'Native, small, fast', text: 'Free Pascal and Lazarus. No Java, no Electron, no browser engine. Starts at once and stays out of the way.' },
+  { title: 'Millions of rows', text: 'Results load in the background while the window stays responsive. Stop a running query on the server, not just in the client.' },
+  { title: 'Edit results in place', text: 'Insert, change and delete rows right in the grid, then apply or discard. Field viewer for long text and BLOBs.' },
+  { title: 'Queries by drag and drop', text: 'Drag tables and columns from the schemata tree into the editor to build SELECT, JOIN and WHERE clauses.' },
+  { title: 'SSH tunnel built in', text: 'OpenSSH and PuTTY keys, ssh-agent and Pageant, known_hosts and ~/.ssh/config. TLS preferred by default.' },
+  { title: 'Script debugger', text: 'Run multi-statement scripts with breakpoints, step over and continue. Open and save .sql files.' },
+  { title: 'Export anywhere', text: 'CSV, TSV, JSON, JSON Lines, HTML, XML, Excel XML and PLIST, with the options you expect.' },
+  { title: 'Help from your server', text: 'The SQL reference comes from the connected server’s own help tables, so it matches its version.' },
+];
+
+const next = [
+  { tag: 'libdbspec', title: 'Knows the server it talks to', text: 'Detects MySQL, MariaDB, Manticore and more, with version, and adapts highlighting, statement splitting and the SQL it writes.' },
+  { tag: 'libdbspec', title: 'Beyond MySQL', text: 'MySQL-protocol servers such as Manticore first, each tested in a container before it is called supported.' },
+  { tag: 'planned', title: 'PostgreSQL, SQL Server, SQLite', text: 'A driver per database; the dialect knowledge comes ready from libdbspec.' },
+  { tag: 'planned', title: 'Small extras, off by default', text: 'Column filters and a summary row, static charts from a result, SQL INSERT and XLSX export.' },
+];
+---
+<Base
+  title="QueryMole: the classic MySQL Query Browser, revived"
+  description="QueryMole brings back the fast, uncluttered desktop SQL client of 2006, native on Windows and Linux, for current MySQL and MariaDB. Free software."
+>
+  <header class="nav">
+    <a class="brand" href="/">
+      <Image src={icon} alt="" width={32} height={32} />
+      <span>QueryMole</span>
+    </a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#servers">Servers</a>
+      <a href="#next">What’s next</a>
+      <a href="#download">Download</a>
+      <a href={repo} class="gh">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <Image class="hero-art" src={about} alt="The QueryMole mole with glasses and a magnifying glass, next to a database" widths={[640, 1210]} sizes="(max-width: 800px) 100vw, 1210px" loading="eager" />
+      <div class="hero-text">
+        <p class="eyebrow">Explore. Query. Understand.</p>
+        <h1>The classic MySQL Query Browser, <em>revived.</em></h1>
+        <p class="lead">
+          The familiar, fast, uncluttered desktop SQL client, rebuilt natively for Windows and Linux and working
+          with today’s MySQL and MariaDB.
+        </p>
+        <div class="cta">
+          <a class="btn primary os-windows" href={rel.windows[0].url}>Download for Windows</a>
+          <a class="btn primary os-linux" href={rel.linux[0].url}>Download for Linux</a>
+          <a class="btn primary os-other" href="#download">Download</a>
+          <a class="btn ghost" href={repo}>Source on GitHub</a>
+        </div>
+        <p class="meta">
+          Version {rel.version}{rel.prerelease && ' (beta)'} · Windows 64-bit · Linux x86_64 · GPL-2.0-or-later
+        </p>
+      </div>
+    </section>
+
+    <section class="shot">
+      <div class="window">
+        <div class="titlebar"><span></span><span></span><span></span><b>QueryMole</b></div>
+        <Image src={shot} alt="QueryMole main window: SQL editor, result grid, schemata tree and syntax help" widths={[800, 1024]} sizes="(max-width: 1100px) 100vw, 1024px" />
+      </div>
+      <div class="shot-text">
+        <h2>The original, back.</h2>
+        <p>
+          Not a look-alike: QueryMole is ported from the original’s own sources, form by form. The toolbar, the
+          schemata tree, the result tabs and the shortcuts are where your hands expect them.
+        </p>
+        <p>
+          On the first start, the settings and stored connections of an existing MySQL Query Browser installation
+          are taken over. Its folder stays untouched.
+        </p>
+      </div>
+    </section>
+
+    <section id="servers" class="servers">
+      <h2>Current servers, tested on every change</h2>
+      <p class="sub">Each commit runs the test suite against these servers in throw-away containers.</p>
+      <div class="server-grid">
+        {servers.map((s) => s.versions.map((v) => (
+          <div class="server"><span class="sname">{s.name}</span><span class="sver">{v}</span></div>
+        )))}
+      </div>
+    </section>
+
+    <section id="features" class="features">
+      <h2>Everything the original did, on today’s machines</h2>
+      <div class="grid">
+        {features.map((f) => (
+          <article class="card">
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </article>
+        ))}
+      </div>
+      <p class="rule">
+        <strong>New features never get in the way.</strong> Anything beyond the original is additive and off by
+        default, and stored files stay readable by the previous release.
+      </p>
+    </section>
+
+    <section id="next" class="next">
+      <h2>What’s next</h2>
+      <p class="sub">
+        Planned, not released yet. QueryMole will ask libdbspec, a
+        shared, tested knowledge base about database servers, instead of keeping its own tables.
+      </p>
+      <div class="grid two">
+        {next.map((n) => (
+          <article class="card">
+            <span class={`tag tag-${n.tag}`}>{n.tag === 'libdbspec' ? 'With libdbspec' : 'Planned'}</span>
+            <h3>{n.title}</h3>
+            <p>{n.text}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section id="download" class="download">
+      <h2>Download QueryMole {rel.version}</h2>
+      {rel.prerelease && <p class="sub">This is a beta release. Please report what goes wrong on GitHub.</p>}
+      <div class="grid two">
+        <div class="card dl">
+          <h3>Windows</h3>
+          <p class="req">Windows 10 or 11, 64-bit</p>
+          <ul>
+            {rel.windows.map((d) => (
+              <li><a class="btn small" href={d.url}>{d.label}</a><span>{d.detail}</span></li>
+            ))}
+          </ul>
+        </div>
+        <div class="card dl">
+          <h3>Linux</h3>
+          <p class="req">x86_64 with glibc 2.34+ (RHEL 9, Ubuntu 22.04, Debian 12, Fedora 35 and later); Wayland and X11</p>
+          <ul>
+            {rel.linux.map((d) => (
+              <li><a class="btn small" href={d.url}>{d.label}</a><span>{d.detail}</span></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <p class="sub small">
+        <a href={rel.checksums}>SHA256 checksums</a> · <a href={rel.pageUrl}>Release notes</a> ·{" "}
+        <a href={`${repo}/releases`}>All releases</a> · macOS is planned for later.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <strong>QueryMole</strong> · Copyright © {year} Harald Lapp and contributors · Free software under the{" "}
+      <a href={`${repo}/blob/master/LICENSE`}>GPL-2.0-or-later</a> · <a href={repo}>GitHub</a> ·{" "}
+      <a href={`${repo}/issues`}>Issues</a>
+    </div>
+    <div class="fine">
+      Not affiliated with or endorsed by Oracle. MySQL is a trademark of Oracle and its affiliates; MariaDB is a
+      trademark of MariaDB plc. The names are used only to describe compatibility. This site sets no cookies and
+      loads nothing from other servers.
+    </div>
+  </footer>
+
+  <script is:inline>
+    // show the download button for the visitor's system (no tracking, nothing leaves the browser)
+    (function () {
+      var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+      var ua = navigator.userAgent || '';
+      var os = /win/i.test(p) ? 'windows' : /linux/i.test(p) && !/android/i.test(ua) ? 'linux' : 'other';
+      document.documentElement.dataset.os = os;
+    })();
+  </script>
+</Base>
